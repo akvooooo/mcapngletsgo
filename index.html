@@ -282,6 +282,7 @@
           115%
         </button>
       </div>
+    </div>
   </header>
 
   <!-- ===================================================================== -->
@@ -3647,8 +3648,8 @@
       fDv.setUint32(16, 0, false);
       fDv.setUint16(20, Math.max(1, delays[i]), false);
       fDv.setUint16(22, 1000, false);
-      fctl[24] = 0;
-      fctl[25] = 0;
+      fctl[24] = 1; // APNG dispose_op: BACKGROUND (다음 프레임 전 투명하게 지움)
+      fctl[25] = 0; // APNG blend_op: SOURCE
       chunks.push(makePngChunk('fcTL', fctl));
     
       const compressed = await deflateRawFrame(new Uint8Array(buffers[i]), w, h);
@@ -3904,24 +3905,6 @@
     }
   }
 
-  function downloadSelfHTML() {
-    const clone = document.documentElement.cloneNode(true);
-    ['lineFontList', 'fontGrid', 'fxMatrixGrid'].forEach(id => {
-      const el = clone.querySelector('#' + id);
-      if (el) el.innerHTML = '';
-    });
-    const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'index.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    setStatus('[SAVED] 현재 스튜디오 HTML 파일이 저장되었습니다.');
-  }
 
   // =========================================================================
   // 10. 이벤트 바인딩 & 초기화
